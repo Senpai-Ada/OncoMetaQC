@@ -1,0 +1,132 @@
+#' Check required metadata fields
+#'
+#' Reports missing columns and missing or blank values in required columns.
+#' The function does not modify the supplied metadata.
+#'
+#' @param metadata A data frame containing sample-level metadata.
+#' @param required_columns Character vector of required column names.
+#' @param sample_id_col Optional sample identifier column used in the report.
+#' @return A data frame with one row per missing column or missing value.
+#'   An empty data frame means this check found no issue.
+#' @export
+check_missing_metadata <- function(metadata, required_columns,
+                                   sample_id_col = NULL) {
+  .assert_metadata(metadata)
+  if (!is.character(required_columns) || length(required_columns) == 0L ||
+      anyNA(required_columns) || any(!nzchar(required_columns))) {
+    stop("`required_columns` must be a non-empty character vector.",
+         call. = FALSE)
+  }
+
+  missing_columns <- setdiff(required_columns, names(metadata))
+  rows <- lapply(missing_columns, function(column) {
+    data.frame(issue = "missing_column", sample_id = NA_character_,
+               column = column, stringsAsFactors = FALSE)
+  })
+
+  present_columns <- intersect(required_columns, names(metadata))
+  ids <- if (!is.null(sample_id_col) &&
+             sample_id_col %in% names(metadata)) {
+    as.character(metadata[[sample_id_col]])
+  } else {
+    as.character(seq_len(nrow(metadata)))
+  }
+
+  for (column in present_columns) {
+    values <- metadata[[column]]
+    missing <- is.na(values) |
+      (is.character(values) & !nzchar(trimws(values)))
+    if (any(missing)) {
+      rows[[length(rows) + 1L]] <- data.frame(
+        issue = "missing_value", sample_id = ids[missing],
+        column = column, stringsAsFactors = FALSE
+      )
+    }
+  }
+
+  .bind_issue_rows(rows)
+}
+
+#' Check for duplicated sample identifiers
+#'
+#' @param metadata Sample-level metadata data frame.
+#' @param sample_id_col Name of the sample identifier column.
+#' @return A data frame containing duplicated identifiers and row positions.
+#' @export
+check_duplicate_samples <- function(metadata, sample_id_col = "sample_id") {
+  .assert_metadata(metadata)
+  .assert_column(metadata, sample_id_col)
+  ids <- as.character(metadata[[sample_id_col]])
+  duplicated_id <- !is.na(ids) & nzchar(trimws(ids)) &
+    (duplicated(ids) | duplicated(ids, fromLast = TRUE))
+  data.frame(sample_id = ids[duplicated_id],
+             row = which(duplicated_id), stringsAsFactors = FALSE)
+}
+
+#' Check cancer annotation values
+#'
+#' Compares annotation values with a vocabulary supplied by the caller.
+#' It does not infer biological correctness.
+#'
+#' @param metadata Sample-level metadata data frame.
+#' @param annotation_col Name of the cancer annotation column.
+#' @param allowed_values Optional character vector of accepted labels.
+#' @param sample_id_col Sample identifier column, if available.
+#' @return A data frame of missing or unexpected annotations.
+#' @export
+check_cancer_annotations <- function(metadata,
+                                     annotation_col = "cancer_type",
+                                     allowed_values = NULL,
+                                     sample_id_col = "sample_id") {
+  .assert_metadata(metadata)
+  .assert_column(metadata, annotation_col)
+  values <- as.character(metadata[[annotation_col]])
+  missing <- is.na(values) | !nzchar(trimws(values))
+
+  if (!is.null(allowed_values)) {
+    if (!is.character(allowed_values) || anyNA(allowed_values)) {
+      stop("`allowed_values` must be NULL or a character vector without NA.",
+           call. = FALSE)
+    }
+    unexpected <- !missing & !(values %in% allowed_values)
+  } else {
+    unexpected <- rep(FALSE, length(values))
+  }
+
+  flagged <- missing | unexpected
+  ids <- if (!is.null(sample_id_col) &&
+             sample_id_col %in% names(metadata)) {
+    as.character(metadata[[sample_id_col]])
+  } else {
+    as.character(seq_len(nrow(metadata)))
+  }
+
+  data.frame(
+    sample_id = ids[flagged], annotation = values[flagged],
+    issue = ifelse(missing[flagged], "missing_annotation",
+                   "unexpected_annotation"),
+    stringsAsFactors = FALSE
+  )
+}
+
+.assert_metadata <- function(metadata) {
+  if (!is.data.frame(metadata)) {
+    stop("`metadata` must be a data frame.", call. = FALSE)
+  }
+}
+
+.assert_column <- function(metadata, column) {
+  if (!is.character(column) || length(column) != 1L ||
+      is.na(column) || !column %in% names(metadata)) {
+    stop("The requested column was not found in `metadata`.",
+         call. = FALSE)
+  }
+}
+
+.bind_issue_rows <- function(rows) {
+  if (!length(rows)) {
+    return(data.frame(issue = character(), sample_id = character(),
+                      column = character(), stringsAsFactors = FALSE))
+  }
+  do.call(rbind, rows)
+}
