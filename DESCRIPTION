@@ -10,7 +10,7 @@ Description: Provides lightweight, explicit checks for sample metadata used
     annotation values, and mismatches between metadata sample identifiers and
     expression matrix column names. This is an early research and learning
     prototype and does not perform clinical interpretation.
-License: MIT
+License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests:

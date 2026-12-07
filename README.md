@@ -15,7 +15,7 @@ The prototype uses base R and synthetic example data. It does not diagnose cance
 
 ## Status
 
-This is an early research and learning prototype, not a validated clinical tool or an accepted Bioconductor package. The API may change. R CMD check and compatibility with Bioconductor data structures remain planned validation steps.
+This is an early research and learning prototype, not a validated clinical tool or an accepted Bioconductor package. The API may change. Compatibility with Bioconductor data structures and broader package validation remain planned steps.
 
 ## Installation from GitHub
 
@@ -36,7 +36,8 @@ metadata <- data.frame(
 )
 
 check_missing_metadata(metadata,
-  required_columns = c("sample_id", "cancer_type", "tissue"))
+  required_columns = c("sample_id", "cancer_type", "tissue"),
+  sample_id_col = "sample_id")
 
 check_duplicate_samples(metadata)
 
@@ -51,14 +52,14 @@ expression <- matrix(
 check_expression_samples(expression, metadata)
 ```
 
-See the function documentation in `R/` for arguments and return values. Each check reports potential issues; it does not silently modify input data.
+See the package help pages (for example, `?validate_cancer_metadata`) or the function documentation in `R/` for arguments and return values. Each check reports potential issues; it does not silently modify input data.
 
 ## Development roadmap
 
 - [x] Define initial scope and package skeleton
 - [x] Implement metadata completeness, duplicate-ID, annotation and sample-matching checks
 - [x] Add synthetic example data and initial tests
-- [ ] Run R CMD check and resolve package checks
+- [x] Configure automated `R CMD check` workflow and resolve initial package checks
 - [ ] Review use cases with cancer transcriptomics and Bioconductor contributors
 - [ ] Assess interoperability with SummarizedExperiment and other Bioconductor data structures
 - [ ] Expand tests, documentation and supported workflows
