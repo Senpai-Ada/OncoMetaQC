@@ -1,0 +1,17 @@
+Package: OncoMetaQC
+Title: Quality Checks for Cancer Gene-Expression Sample Metadata
+Version: 0.0.0.9000
+Authors@R: person(given = "Senpai", family = "Ada",
+    role = c("aut", "cre"))
+Description: Provides lightweight, explicit checks for sample metadata used
+    alongside cancer gene-expression matrices. Initial functions identify
+    missing required fields, duplicate sample identifiers, unexpected cancer
+    annotation values, and mismatches between metadata sample identifiers and
+    expression matrix column names. This is an early research and learning
+    prototype and does not perform clinical interpretation.
+License: MIT
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
