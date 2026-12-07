@@ -1,0 +1,5 @@
+sample_id,cancer_type,tissue,study_id
+SYN_BRCA_001,BRCA,tumour,SYN_STUDY_01
+SYN_BRCA_002,BRCA,normal,SYN_STUDY_01
+SYN_BRCA_003,BRCA,tumour,SYN_STUDY_01
+SYN_BRCA_004,BRCA,normal,SYN_STUDY_01
