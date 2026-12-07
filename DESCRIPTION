@@ -2,7 +2,7 @@ Package: OncoMetaQC
 Title: Quality Checks for Cancer Gene-Expression Sample Metadata
 Version: 0.0.0.9000
 Authors@R: person(given = "Senpai", family = "Ada",
-    role = c("aut", "cre"))
+    role = c("aut", "cre"),\n    email = "101271780+Senpai-Ada@users.noreply.github.com")
 Description: Provides lightweight, explicit checks for sample metadata used
     alongside cancer gene-expression matrices. Initial functions identify
     missing required fields, duplicate sample identifiers, unexpected cancer
@@ -15,3 +15,4 @@ Roxygen: list(markdown = TRUE)
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+URL: https://github.com/Senpai-Ada/OncoMetaQC\nBugReports: https://github.com/Senpai-Ada/OncoMetaQC/issues\n
