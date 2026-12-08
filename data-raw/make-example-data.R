@@ -8,4 +8,4 @@ example_metadata <- data.frame(
 )
 write.csv(example_metadata,
           "inst/extdata/example_cancer_metadata.csv",
-          row.names = FALSE, na = "")
+          row.names = FALSE, quote = FALSE, na = "")
